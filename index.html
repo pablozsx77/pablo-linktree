@@ -173,14 +173,14 @@
     overflow-x: hidden;
   }
 
-  /* Barra de Topo Fina & Limpa (Sem alternadores manuais) */
+  /* Barra de Topo — mais refinada, menos interface de sistema */
   .top-control-bar {
     position: sticky;
     top: 0;
     z-index: 40;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    background: rgba(11, 15, 23, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(11, 15, 23, 0.55);
     border-bottom: 1px solid var(--line);
     padding: 10px 20px;
     width: 100%;
@@ -198,24 +198,27 @@
   .top-brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-size: 13px;
+    gap: 10px;
+    font-size: 12.5px;
     font-weight: 600;
     font-family: var(--mono);
     color: var(--text-dim);
+    letter-spacing: 0.03em;
   }
 
   .brand-divider {
-    opacity: 0.35;
+    opacity: 0.25;
+    font-size: 11px;
+    line-height: 1;
   }
 
   .brand-path {
-    color: var(--text-muted);
+    color: var(--accent);
   }
 
   .top-location {
     font-family: var(--mono);
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--text-muted);
     letter-spacing: 0.02em;
   }
@@ -224,23 +227,25 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 99px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
     color: #34d399;
-    font-size: 11px;
+    font-size: 10.5px;
     font-family: var(--mono);
+    font-weight: 600;
     white-space: nowrap;
+    letter-spacing: 0.05em;
   }
 
   .live-dot {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
     background: #34d399;
-    box-shadow: 0 0 8px #34d399;
-    animation: livePulse 1.8s ease-in-out infinite;
+    box-shadow: 0 0 6px #34d399;
+    animation: livePulse 2s ease-in-out infinite;
   }
 
   @keyframes livePulse {
@@ -253,7 +258,7 @@
     width: 100%;
     max-width: 1180px;
     margin: 0 auto;
-    padding: 24px 20px 80px;
+    padding: 32px 20px 80px;
   }
 
   @media (max-width: 480px) {
@@ -300,57 +305,153 @@
     }
   }
 
-  /* Terminal Card */
+  /* Hero Perfil — visual mais intencional, menos "template de terminal" */
   .term-card {
-    background: var(--panel);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: var(--bg-alt);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: var(--shadow-card);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
     width: 100%;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .term-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.04) 0%, transparent 60%, rgba(56, 189, 248, 0.02) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .term-card:hover {
+    border-left-color: var(--accent);
     border-color: var(--line-active);
     box-shadow: var(--shadow-card), var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+
+  .term-card:hover::before {
+    opacity: 1;
   }
 
   .term-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 16px;
-    background: rgba(16, 22, 34, 0.9);
+    padding: 16px 20px;
     border-bottom: 1px solid var(--line);
+    background: rgba(16, 22, 34, 0.4);
   }
-
-  .term-dots {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .term-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-  }
-
-  .term-dot.r { background: #ff5f56; opacity: 0.85; }
-  .term-dot.y { background: #ffbd2e; opacity: 0.85; }
-  .term-dot.g { background: #27c93f; opacity: 0.85; }
 
   .term-meta {
     font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .term-meta::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
   }
 
   .term-body {
-    padding: 22px 18px;
+    padding: 24px 20px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .profile-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .terminal-tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  .profile-name {
+    font-size: clamp(26px, 6vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    word-break: break-word;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 10px;
+    height: 1.1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    margin-left: 6px;
+    box-shadow: 0 0 14px var(--accent-glow);
+    animation: blink 1.2s steps(1) infinite;
+    border-radius: 2px;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .profile-role {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .profile-location {
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .profile-bio {
+    margin-top: 4px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
   }
 
   .profile-badge-row {
@@ -424,45 +525,63 @@
     line-height: 1.6;
   }
 
-  /* Quick Social Bar no Sidebar */
+  /* Ações Rápidas — layout mais orgânico, menos grid rígido */
   .sidebar-social-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
   }
 
   .social-quick-btn {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 4px;
+    gap: 10px;
+    padding: 11px 16px;
     border-radius: var(--radius-sm);
     background: var(--panel-solid);
     border: 1px solid var(--line);
     color: var(--text-dim);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
     transition: all 0.2s ease;
-    white-space: nowrap;
+    text-align: left;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
   }
 
-  .social-quick-btn svg {
-    width: 12px;
-    height: 12px;
+  .social-quick-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--accent-soft), transparent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .social-quick-btn svg,
+  .social-quick-btn img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
     transition: transform 0.2s ease;
   }
 
   .social-quick-btn:hover {
-    color: var(--accent);
+    color: #ffffff;
     border-color: var(--accent-dim);
-    background: rgba(56, 189, 248, 0.08);
-    transform: translateY(-2px);
+    background: var(--panel-hover);
+    transform: translateX(6px);
   }
 
-  .social-quick-btn:hover svg {
+  .social-quick-btn:hover::before {
+    opacity: 1;
+  }
+
+  .social-quick-btn:hover svg,
+  .social-quick-btn:hover img {
     transform: scale(1.1);
   }
 
@@ -733,6 +852,31 @@
     border: 1px solid rgba(245, 158, 11, 0.35);
   }
 
+  .link-card.theme-bia {
+    border-left-color: #8b5cf6 !important;
+  }
+  .link-card.theme-bia::before {
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.12), transparent 65%);
+  }
+  .link-card.theme-bia:hover {
+    border-color: rgba(139, 92, 246, 0.5) !important;
+    border-left-color: #a78bfa !important;
+    box-shadow: var(--shadow-card), 0 0 25px rgba(139, 92, 246, 0.3) !important;
+  }
+  .link-card.theme-bia .link-icon-box {
+    border-color: rgba(139, 92, 246, 0.35);
+    background: #312e81;
+  }
+  .link-card.theme-bia:hover .link-icon-box {
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.45);
+    border-color: #8b5cf6;
+  }
+  .link-card.theme-bia .project-tag-pill {
+    background: rgba(139, 92, 246, 0.12);
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+  }
+
   .project-tag-pill {
     font-family: var(--mono);
     font-size: 10px;
@@ -788,6 +932,17 @@
     color: #04111d;
     border-color: var(--accent);
     box-shadow: 0 0 16px var(--accent-glow);
+    transform: scale(1.05);
+  }
+
+  .wa-card {
+    border-left-color: #25d366 !important;
+  }
+  .wa-card:hover .wa-icon {
+    background: #25d366;
+    color: #ffffff;
+    border-color: #25d366;
+    box-shadow: 0 0 16px rgba(37, 211, 102, 0.4);
     transform: scale(1.05);
   }
 
@@ -1446,11 +1601,6 @@
       <aside class="profile-sidebar">
         <div class="term-card">
           <div class="term-header">
-            <div class="term-dots">
-              <span class="term-dot r"></span>
-              <span class="term-dot y"></span>
-              <span class="term-dot g"></span>
-            </div>
             <div class="term-meta">~/pablo-silva/profile.zsh</div>
           </div>
 
@@ -1481,7 +1631,7 @@
             <!-- Ações Rápidas -->
             <div class="sidebar-social-actions">
               <a href="https://wa.me/5511911782999" target="_blank" rel="noopener" class="social-quick-btn" title="Conversar no WhatsApp">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="17" height="8" rx="4" ry="4"/><path d="M1 15l-1 4"/><path d="M12 10.5c-1 0-2 0.4-2.6 1.2l-0.8 1.2c-0.4 0.6 0 1.4 0.6 1.8l1 1c0.6 0.4 1.4 0 1.8-0.6l0.8-1.2c0.4-0.6 0-1.4-0.6-1.8l-1-1c-0.6-0.4-1.4 0-1.8 0.6z"/><circle cx="13.5" cy="11" r="0.4" fill="currentColor"/></svg>
+                <img src="assets/whatsapp-logo.svg" alt="WhatsApp" width="12" height="12" style="display:block;">
                 <span>WhatsApp</span>
               </a>
 
@@ -1632,13 +1782,30 @@
           </a>
 
           <!-- WhatsApp Direto -->
-          <a class="link-card" href="https://wa.me/5511911782999" target="_blank" rel="noopener">
-            <div class="link-icon-box" style="color:#25d366;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="17" height="8" rx="4" ry="4"/><path d="M1 15l-1 4"/><path d="M12 10.5c-1 0-2 0.4-2.6 1.2l-0.8 1.2c-0.4 0.6 0 1.4 0.6 1.8l1 1c0.6 0.4 1.4 0 1.8-0.6l0.8-1.2c0.4-0.6 0-1.4-0.6-1.8l-1-1c-0.6-0.4-1.4 0-1.8 0.6z"/><circle cx="13.5" cy="11" r="0.4" fill="currentColor"/></svg>
+          <a class="link-card wa-card" href="https://wa.me/5511911782999" target="_blank" rel="noopener">
+            <div class="link-icon-box wa-icon">
+              <img src="assets/whatsapp-logo.svg" alt="WhatsApp" width="22" height="22" style="display:block;">
             </div>
             <div class="link-text">
               <div class="link-title">WhatsApp Pessoal / Comercial</div>
               <div class="link-sub">+55 (11) 91178-2999 · Resposta imediata</div>
+            </div>
+            <div class="link-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </div>
+          </a>
+
+          <!-- Agente IA Bia (Barbearia DUB) -->
+          <a class="link-card theme-bia" href="bia-agente.html">
+            <div class="link-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c5.523 0 10 4.484 10 10.017S17.523 22.017 12 22.017 2 17.523 2 12.017 6.477 2 12 2z"/><path d="M9 12l2 2 4-4"/><circle cx="12" cy="8" r="1"/></svg>
+            </div>
+            <div class="link-text">
+              <div class="link-title">
+                <span>Agente IA Bia · Barbearia DUB</span>
+                <span class="project-tag-pill">IA &amp; Automação</span>
+              </div>
+              <div class="link-sub">Atendimento, agendamentos e suporte via WhatsApp 24/7</div>
             </div>
             <div class="link-arrow">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
@@ -1779,72 +1946,6 @@
           </div>
         </section>
 
-        <!-- BLOCO 02.5: TEXTOS COMERCIAIS PRONTOS -->
-        <section class="section-container" id="textos-comerciais">
-          <div class="section-head">
-            <div class="section-title-wrap">
-              <span class="section-tag">01.5</span>
-              <h2 class="section-title">Textos Comerciais Prontos</h2>
-            </div>
-            <span class="section-badge-right">MARKETING &amp; COPY</span>
-          </div>
-
-          <div class="textos-grid">
-            <!-- DUB Barbeiro -->
-            <div class="project-item card-barber">
-              <div class="project-header">
-                <div class="project-header-left">
-                  <div class="project-header-text">
-                    <h3 class="project-name">DUB Barbeiro · Textos para Divulgação</h3>
-                    <div class="project-type">Copy pronto para redes sociais</div>
-                  </div>
-                </div>
-              </div>
-              <div class="project-overview-text">
-                Textos prontos para usar no Linktree, Instagram, LinkedIn e outras redes da Barbearia DUB.
-              </div>
-              <div class="project-mods-grid">
-                <div class="project-mod-box">
-                  <div class="mod-title">Bio Curta (Linktree / Instagram)</div>
-                  <div class="mod-desc">Barbearia DUB - Sistema Completo de Gestão e Agendamento Inteligente. Uma plataforma moderna que une a experiência do cliente à gestão do barbeiro: agendamento online rápido, pagamento instantâneo via Pix, agenda multiequipe com sincronização em tempo real, lembretes automáticos por WhatsApp e assistente de IA. Painel financeiro completo com cálculo automático de comissões e saques.</div>
-                </div>
-                <div class="project-mod-box">
-                  <div class="mod-title">Apresentação para LinkedIn / Portfolio</div>
-                  <div class="mod-desc">O Barbearia DUB é um ecossistema completo composto por duas aplicações integradas que conversam em tempo real: o portal de autoatendimento do cliente e o painel operacional do barbeiro. Sincronização em milissegundos, motor financeiro automatizado e atendimento humanizado com IA.</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- DUB Cliente -->
-            <div class="project-item card-client">
-              <div class="project-header">
-                <div class="project-header-left">
-                  <div class="project-header-text">
-                    <h3 class="project-name">DUB Cliente · Textos para Divulgação</h3>
-                    <div class="project-type">Copy pronto para redes sociais</div>
-                  </div>
-                </div>
-              </div>
-              <div class="project-overview-text">
-                Textos prontos para usar no Linktree, Instagram e redes sociais do app DUB Cliente.
-              </div>
-              <div class="project-mods-grid">
-                <div class="project-mod-box">
-                  <div class="mod-title">Bio do Linktree / Instagram</div>
-                  <div class="mod-desc">Agende seu horário na DUB Barbearia. Escolha seu profissional, selecione os serviços e reserve em poucos segundos pelo nosso app oficial! dubagenda.lovable.app</div>
-                </div>
-                <div class="project-mod-box">
-                  <div class="mod-title">Botões Sugeridos para Linktree</div>
-                  <div class="mod-desc">Agendar Horário Online (App Exclusivo) · Conheça Nossos Planos e Assinaturas · Consultar Meus Pontos de Fidelidade</div>
-                </div>
-                <div class="project-mod-box">
-                  <div class="mod-title">Post Completo para Redes Sociais</div>
-                  <div class="mod-desc">Cansado de mandar mensagem e ficar esperando para marcar seu corte? Agora ficou muito mais simples com o DUB Agenda. Agendamento em tempo real, pagamento integrado via PIX, programa de fidelidade, planos e assinaturas, transparência e qualidade. Acesse o link da nossa bio e agende seu próximo corte agora mesmo!</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <!-- BLOCO 03: EXPERIÊNCIA PROFISSIONAL / CURRÍCULO -->
         <section class="section-container" id="curriculo">
@@ -1910,63 +2011,6 @@
           </div>
         </section>
 
-        <!-- BLOCO 04: HABILIDADES TÉCNICAS -->
-        <section class="section-container" id="habilidades">
-          <div class="section-head">
-            <div class="section-title-wrap">
-              <span class="section-tag">03</span>
-              <h2 class="section-title">Habilidades Técnicas &amp; Stack</h2>
-            </div>
-            <span class="section-badge-right">COMPETÊNCIAS</span>
-          </div>
-
-          <div class="skills-grid">
-            <div class="skill-group">
-              <div class="skill-group-label">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                <span>IA &amp; Automação</span>
-              </div>
-              <div class="chip-row">
-                <span class="chip highlight">N8N Workflows</span>
-                <span class="chip highlight">Agentes de IA</span>
-                <span class="chip">OpenAI / LLMs</span>
-                <span class="chip">APIs RESTful</span>
-                <span class="chip">No-Code / Low-Code</span>
-                <span class="chip">Webhooks</span>
-              </div>
-            </div>
-
-            <div class="skill-group">
-              <div class="skill-group-label">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
-                <span>NOC &amp; Infraestrutura</span>
-              </div>
-              <div class="chip-row">
-                <span class="chip highlight">Zabbix</span>
-                <span class="chip highlight">Grafana</span>
-                <span class="chip">Gestão de SLA</span>
-                <span class="chip">Monitoramento 24/7</span>
-                <span class="chip">Incident Response</span>
-                <span class="chip">Linux / Terminal</span>
-              </div>
-            </div>
-
-            <div class="skill-group">
-              <div class="skill-group-label">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"></path></svg>
-                <span>Desenvolvimento &amp; Soft Skills</span>
-              </div>
-              <div class="chip-row">
-                <span class="chip">JavaScript / TypeScript</span>
-                <span class="chip">Git &amp; GitHub</span>
-                <span class="chip">Arquitetura de Sistemas</span>
-                <span class="chip">Comunicação Técnica</span>
-                <span class="chip">Resolução Ágil</span>
-                <span class="chip">Visão de Negócios</span>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <!-- BLOCO 05: FORMAÇÃO & IDIOMAS -->
         <section class="section-container" id="formacao">
