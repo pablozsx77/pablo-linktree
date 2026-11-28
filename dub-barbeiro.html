@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DUB Barbeiro - Painel de Gestao | Pablo Silva Ferreira</title>
+<meta name="description" content="DUB Barbeiro - Painel completo de gestao para barbearias. Agenda multiequipe, controle financeiro, comissoes automaticas, saques PIX e sincronizacao em tempo real com o app do cliente.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23ffffff'/><text x='50' y='68' text-anchor='middle' font-size='50' fill='%23000000'>DB</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #07090e;
+    --bg: #0b0f17;
+    --bg-alt: #101622;
+    --panel: rgba(18, 24, 38, 0.75);
+    --panel-solid: #131a29;
+    --panel-hover: rgba(26, 35, 53, 0.85);
+    --line: rgba(255, 255, 255, 0.12);
+    --line-active: rgba(255, 255, 255, 0.35);
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --accent-dim: #0284c7;
+    --accent-soft: rgba(56, 189, 248, 0.08);
+    --accent-success: #10b981;
+
+    --c-barber: #ffffff;
+    --c-barber-glow: rgba(255, 255, 255, 0.28);
+    --c-barber-soft: rgba(255, 255, 255, 0.12);
+    --c-barber-muted: rgba(255, 255, 255, 0.06);
+
+    /* Tonal variations for categories - white theme with colored accents */
+    --cat-1: #ffffff;      /* Core/Scheduling */
+    --cat-1-soft: rgba(255, 255, 255, 0.1);
+    --cat-2: #f59e0b;      /* Finance/Payments */
+    --cat-2-soft: rgba(245, 158, 11, 0.1);
+    --cat-3: #8b5cf6;      /* IA/Automation */
+    --cat-3-soft: rgba(139, 92, 246, 0.1);
+    --cat-4: #06b6d4;      /* Communication/WhatsApp */
+    --cat-4-soft: rgba(6, 182, 212, 0.1);
+    --cat-5: #22c55e;      /* Security/Infra */
+    --cat-5-soft: rgba(34, 197, 94, 0.1);
+    --cat-6: #ec4899;      /* Team/Management */
+    --cat-6-soft: rgba(236, 72, 153, 0.1);
+
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 18px;
+    --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line);
+    --shadow-glow: 0 0 35px -5px rgba(255, 255, 255, 0.18);
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *, *::before, *::after { box-sizing: inherit; margin: 0; padding: 0; }
+
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  html { scroll-behavior: smooth; scroll-padding-top: 30px; height: 100%; }
+  body { min-height: 100%; background-color: var(--bg-deep); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; position: relative; }
+
+  #bg-canvas { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.85; }
+  .tech-grid-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 40px 40px; z-index: 1; pointer-events: none; mask-image: radial-gradient(circle at 50% 30%, black 40%, transparent 85%); -webkit-mask-image: radial-gradient(circle at 50% 30%, black 40%, transparent 85%); }
+  .cursor-spotlight { position: fixed; top: 0; left: 0; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, transparent 70%); pointer-events: none; transform: translate(-50%, -50%); z-index: 1; transition: opacity 0.3s ease; }
+  @media (hover: none), (max-width: 768px) { .cursor-spotlight { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; } #bg-canvas { display: none; } }
+
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  ::selection { background: var(--c-barber); color: #04111d; }
+  :focus-visible { outline: 2px solid var(--c-barber); outline-offset: 3px; border-radius: 6px; }
+
+  .app-container { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; width: 100%; max-width: 100%; overflow-x: hidden; }
+
+  .top-control-bar { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(11, 15, 23, 0.85); border-bottom: 1px solid var(--line); padding: 10px 20px; width: 100%; }
+  .top-control-content { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .top-brand { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; font-family: var(--mono); color: var(--text-dim); }
+  .brand-divider { opacity: 0.35; }
+  .brand-path { color: var(--text-muted); }
+  .top-location { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); letter-spacing: 0.02em; }
+
+  .layout-wrapper { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; }
+  @media (max-width: 480px) { .layout-wrapper { padding: 16px 14px 60px; } }
+
+  /* Hero Section */
+  .hero { text-align: center; padding: 40px 20px 32px; margin-bottom: 8px; }
+  .hero-logo { width: 120px; height: 120px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.35); background: #000000; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0 auto 24px; box-shadow: 0 20px 40px -15px rgba(255, 255, 255, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .hero-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-name { font-size: clamp(28px, 5vw, 42px); font-weight: 700; letter-spacing: -0.02em; color: #ffffff; line-height: 1.15; margin-bottom: 10px; }
+  .hero-tagline { font-size: 16px; font-weight: 500; color: var(--c-barber); margin-bottom: 6px; }
+  .hero-status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; background: var(--c-barber-soft); border: 1px solid rgba(255, 255, 255, 0.3); color: var(--c-barber); font-size: 12px; font-weight: 600; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hero-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c-barber); box-shadow: 0 0 12px var(--c-barber); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .section-container { background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-card); transition: border-color 0.3s ease, box-shadow 0.3s ease; width: 100%; max-width: 100%; overflow: hidden; margin-bottom: 24px; }
+  @media (max-width: 480px) { .section-container { padding: 20px 16px; } }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); gap: 16px; flex-wrap: wrap; }
+  .section-title-wrap { display: flex; align-items: baseline; gap: 12px; }
+  .section-tag { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--c-barber); }
+  .section-title { font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.01em; }
+  .section-badge-right { font-family: var(--mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; }
+
+  .description-text { font-size: 15px; color: var(--text-dim); line-height: 1.75; margin-bottom: 20px; }
+  .description-text strong { color: var(--text); }
+
+  /* Features Grid - Clean cards with colored left border */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .feature-card { background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 20px 20px 20px 20px; transition: all 0.2s ease; position: relative; }
+  .feature-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .feature-card.cat-1::before { background: var(--cat-1); }
+  .feature-card.cat-2::before { background: var(--cat-2); }
+  .feature-card.cat-3::before { background: var(--cat-3); }
+  .feature-card.cat-4::before { background: var(--cat-4); }
+  .feature-card.cat-5::before { background: var(--cat-5); }
+  .feature-card.cat-6::before { background: var(--cat-6); }
+  .feature-card:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.03); transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.4); }
+  .feature-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 8px; line-height: 1.3; }
+  .feature-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+  /* Tech Stack - Full width horizontal layout */
+  .tech-stack { overflow-x: auto; padding-bottom: 8px; }
+  .tech-track { display: flex; gap: 16px; min-width: max-content; padding: 4px 4px 12px; }
+  .tech-column { flex: 0 0 280px; max-width: 320px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 20px; transition: all 0.2s ease; }
+  .tech-column:hover { border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.02); transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.4); }
+  .tech-column-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .tech-column-indicator { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .tech-column.cat-1 .tech-column-indicator { background: var(--cat-1); box-shadow: 0 0 12px var(--cat-1); }
+  .tech-column.cat-2 .tech-column-indicator { background: var(--cat-2); box-shadow: 0 0 12px var(--cat-2); }
+  .tech-column.cat-3 .tech-column-indicator { background: var(--cat-3); box-shadow: 0 0 12px var(--cat-3); }
+  .tech-column.cat-4 .tech-column-indicator { background: var(--cat-4); box-shadow: 0 0 12px var(--cat-4); }
+  .tech-column.cat-5 .tech-column-indicator { background: var(--cat-5); box-shadow: 0 0 12px var(--cat-5); }
+  .tech-column.cat-6 .tech-column-indicator { background: var(--cat-6); box-shadow: 0 0 12px var(--cat-6); }
+  .tech-column-label { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 0.08em; }
+  .tech-list { display: flex; flex-direction: column; gap: 8px; }
+  .tech-item { font-size: 13px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-solid); color: var(--text-dim); transition: all 0.15s ease; font-family: var(--mono); }
+  .tech-item:hover { border-color: var(--c-barber); color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .tech-item.highlight { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.1); color: var(--c-barber); font-weight: 500; }
+  @media (max-width: 640px) { .tech-column { flex: 0 0 260px; } }
+
+  .architecture-diagram { font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; overflow-x: auto; white-space: pre; line-height: 1.6; margin-top: 16px; }
+
+  .cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; justify-content: center; }
+  .cta-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 28px; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: var(--mono); transition: all 0.2s ease; text-decoration: none; white-space: nowrap; }
+  .cta-btn.primary { background: var(--c-barber); color: #04111d; border: 1px solid var(--c-barber); }
+  .cta-btn.primary:hover { background: #ffffff; box-shadow: 0 0 24px var(--c-barber-glow); transform: translateY(-1px); }
+  .cta-btn.secondary { background: rgba(255, 255, 255, 0.1); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
+  .cta-btn.secondary:hover { background: var(--c-barber); color: #04111d; box-shadow: 0 0 16px var(--c-barber-glow); }
+  .cta-btn.outline { background: transparent; color: var(--text-dim); border: 1px solid var(--line); }
+  .cta-btn.outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  footer { margin-top: 48px; padding: 28px 20px; border-top: 1px solid var(--line); background: rgba(7, 9, 14, 0.7); backdrop-filter: blur(10px); width: 100%; }
+  .footer-content { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; font-size: 12px; color: var(--text-muted); }
+  .footer-links { display: flex; align-items: center; gap: 16px; }
+  .footer-links a { color: var(--text-dim); transition: color 0.15s ease; }
+  .footer-links a:hover { color: var(--c-barber); }
+  .footer-links span { opacity: 0.3; }
+
+  .back-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-dim); font-size: 13px; font-family: var(--mono); transition: color 0.15s ease; }
+  .back-link:hover { color: var(--c-barber); }
+  .back-link svg { width: 16px; height: 16px; }
+
+  .panel-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .panel-tab { padding: 10px 18px; border-radius: 6px; font-size: 12px; font-weight: 600; font-family: var(--mono); background: var(--bg-alt); border: 1px solid var(--line); color: var(--text-dim); cursor: pointer; transition: all 0.15s ease; }
+  .panel-tab.active { background: var(--c-barber); color: #04111d; border-color: var(--c-barber); }
+  .panel-tab:hover:not(.active) { border-color: rgba(255, 255, 255, 0.3); color: var(--text); }
+  .panel-content { display: none; }
+  .panel-content.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Marketing text - clean mono block */
+  .marketing-block { background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: var(--text-dim); white-space: pre-wrap; overflow-x: auto; }
+  .marketing-block strong { color: var(--text); }
+  .marketing-block .highlight-line { color: var(--c-barber); }
+
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="tech-grid-overlay"></div>
+<div class="cursor-spotlight" id="cursorSpotlight"></div>
+
+<div class="app-container">
+
+  <header class="top-control-bar">
+    <div class="top-control-content">
+      <div class="top-brand">
+        <span class="live-indicator"><span class="live-dot" style="background:var(--c-barber); box-shadow:0 0 8px var(--c-barber);"></span>PROJETO EM PRODUCAO</span>
+        <span class="brand-divider">|</span>
+        <span class="brand-path">pablo.dev/projects/dub-barbeiro</span>
+      </div>
+      <div class="top-location">Pablo Silva Ferreira - Dev & Automacoes com IA</div>
+    </div>
+  </header>
+
+  <main class="layout-wrapper">
+
+    <a href="index.html" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      Voltar ao Portfolio
+    </a>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-logo">
+        <img src="assets/dub-barbeiro.jpg" alt="Logo DUB Barbeiro">
+      </div>
+      <h1 class="hero-name">DUB Barbeiro - Painel de Gestao</h1>
+      <p class="hero-tagline">Painel Operacional para Barbeiros e Estabelecimentos</p>
+      <span class="hero-status">Producao</span>
+    </section>
+
+    <section class="section-container" id="visao-geral">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-tag">01</span>
+          <h2 class="section-title">Visao Geral</h2>
+        </div>
+        <span class="section-badge-right">OPERACIONAL</span>
+      </div>
+
+      <p class="description-text">
+        O <strong>DUB Barbeiro</strong> e o painel operacional do ecossistema DUB, projetado para que barbeiros e donos de estabelecimento gerenciem sua agenda, financas e equipe sem interromper os atendimentos. No mesmo segundo em que o cliente confirma o agendamento no app, a agenda do profissional e atualizada em tela (sem recarregar), o sistema calcula a comissao, agenda lembretes automaticos no WhatsApp do cliente e atualiza o fluxo de caixa em tempo real.
+      </p>
+
+      <div class="cta-buttons">
+        <a href="https://barbeirodub.lovable.app" target="_blank" rel="noopener" class="cta-btn primary">Acessar Painel (barbeirodub.lovable.app)</a>
+        <a href="index.html#projeto" class="cta-btn outline">Ver no Portfolio</a>
+      </div>
+    </section>
+
+    <section class="section-container" id="paineis">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-tag">02</span>
+          <h2 class="section-title">Os Dois Paineis da Plataforma</h2>
+        </div>
+        <span class="section-badge-right">INTERFACES</span>
+      </div>
+
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-tab="barbeiro">Painel do Barbeiro</button>
+        <button class="panel-tab" data-tab="dono">Painel do Dono (Admin)</button>
+      </div>
+
+      <div class="panel-content active" id="panel-barbeiro">
+        <div class="features-grid">
+          <div class="feature-card cat-1">
+            <div class="feature-title">Agenda Visual Dinamica</div>
+            <div class="feature-desc">Visualizacao diaria e semanal com cards de atendimento em tempo real. Novo agendamento aparece em < 400ms via WebSocket.</div>
+          </div>
+          <div class="feature-card cat-1">
+            <div class="feature-title">Bloqueio Instantaneo de Horarios</div>
+            <div class="feature-desc">Almoco, pausas e folgas configurados com um clique. Horarios bloqueados ficam indisponiveis para agendamento no app do cliente instantaneamente.</div>
+          </div>
+          <div class="feature-card cat-2">
+            <div class="feature-title">Carteira Digital e Extrato</div>
+            <div class="feature-desc">Extrato detalhado de atendimentos realizados, comissoes acumuladas por servico e periodo. Visualizacao transparente dos ganhos.</div>
+          </div>
+          <div class="feature-card cat-2">
+            <div class="feature-title">Solicitacao de Saque PIX Automatizado</div>
+            <div class="feature-desc">Barbeiro solicita saque do saldo disponivel; sistema processa via gateway integrado (Efi/Woovi) com rastreamento de status.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-content" id="panel-dono">
+        <div class="features-grid">
+          <div class="feature-card cat-6">
+            <div class="feature-title">Metricas de Faturamento em Tempo Real</div>
+            <div class="feature-desc">Dashboard com faturamento diario, semanal e mensal. Ticket medio, taxa de ocupacao e volume de atendimentos atualizados ao vivo.</div>
+          </div>
+          <div class="feature-card cat-6">
+            <div class="feature-title">Gestao de Equipe Completa</div>
+            <div class="feature-desc">Cadastro de profissionais, configuracao de comissoes individuais (percentual/fixo), jornadas de trabalho e permissoes de acesso.</div>
+          </div>
+          <div class="feature-card cat-6">
+            <div class="feature-title">Controle de Planos e Estoque</div>
+            <div class="feature-desc">Gestao de planos de assinatura, estoque de produtos para venda e historico completo de clientes com perfil de consumo.</div>
+          </div>
+          <div class="feature-card cat-2">
+            <div class="feature-title">Relatorios Financeiros e Repasses</div>
+            <div class="feature-desc">Relatorios detalhados de comissoes, taxas de gateway, repasses realizados e pendentes. Exportacao para contabilidade.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-container" id="arquitetura">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-tag">03</span>
+          <h2 class="section-title">Arquitetura e Sincronizacao em Tempo Real</h2>
+        </div>
+        <span class="section-badge-right">SYSTEM DESIGN</span>
+      </div>
+
+      <p class="description-text">
+        O ecossistema DUB (Cliente + Barbeiro) opera atraves de <strong>duas aplicacoes independentes e desacopladas</strong>, conectadas a uma unica infraestrutura central no <strong>Supabase</strong>. Ambos leem e gravam no mesmo banco PostgreSQL com multi-tenancy (RLS), garantindo isolamento total de dados por unidade e profissional.
+      </p>
+
+      <div class="architecture-diagram">  [ APP DO CLIENTE ]                          [ APP DE GESTAO / BARBEIRO ]
+   (Autoatendimento)                             (Painel Operacional)
+           │                                               │
+           ▼                                               ▼
+       • Escolha de Servicos                           • Agenda Multiprofissional
+       • Barbeiro de Preferencia                       • Bloqueio / Folgas
+       • Horarios Livres Reais                         • Carteira e Saques Pix
+       • Pagamento Pix Integrado                       • Gestao do Dono e Relatorios
+           │                                               │
+           └───────────────► [ NUVEM SUPABASE ] ◄──────────┘
+                              (Tempo Real)
+                                   │
+                     ┌─────────────┴─────────────┐
+                     ▼                           ▼
+            [ Edge Functions ]           [ Gateways Externos ]
+          • Validacao de Conflitos     • Pix (Efi / Woovi)
+          • Calculo de Comissoes       • WhatsApp (Lembretes)
+          • Auditoria e Seguranca      • Inteligencia Artificial (BIA)</div>
+
+      <div class="section-divider"></div>
+
+      <h3 style="font-size: 14px; font-weight: 700; color: var(--c-barber); margin: 8px 0 16px;">Como os Dois Aplicativos Conversam (Tempo Real)</h3>
+
+      <div class="features-grid">
+        <div class="feature-card cat-5">
+          <div class="feature-title">Sincronizacao Supabase Realtime (WebSockets)</div>
+          <div class="feature-desc">Ao concluir agendamento no portal do cliente, evento em tempo real e emitido imediatamente para o painel do barbeiro. Novo card aparece na agenda do profissional em <strong>menos de 400ms</strong>, sem recarregar a tela.</div>
+        </div>
+        <div class="feature-card cat-1">
+          <div class="feature-title">Prevencao Concorrente de Conflitos</div>
+          <div class="feature-desc">Se dois clientes tentam o mesmo horario para o mesmo barbeiro, Edge Function processa em ordem milimetrica, reservando a vaga para o primeiro e atualizando disponibilidade do segundo instantaneamente.</div>
+        </div>
+        <div class="feature-card cat-4">
+          <div class="feature-title">Disparos Automaticos de WhatsApp</div>
+          <div class="feature-desc">Rotinas automatizadas enviam confirmacao de horario e lembretes com antecedencia (ex: 2h antes), reduzindo drasticamente o nao comparecimento (no-show).</div>
+        </div>
+        <div class="feature-card cat-2">
+          <div class="feature-title">Motor Financeiro e Split Automatizado</div>
+          <div class="feature-desc">Cobrancas PIX geradas via gateways (Efi/Woovi). Baixa via webhook seguro divide valor entre receita da barbearia e comissao liquida do barbeiro de forma 100% automatizada.</div>
+        </div>
+        <div class="feature-card cat-3">
+          <div class="feature-title">Inteligencia Artificial (BIA)</div>
+          <div class="feature-desc">Assistente integrada para tirar duvidas dos clientes no app e apoiar a rotina operacional do estabelecimento no painel.</div>
+        </div>
+        <div class="feature-card cat-5">
+          <div class="feature-title">Seguranca Multi-Tenant (RLS)</div>
+          <div class="feature-desc">Isolamento total dos dados de cada unidade e cada profissional com Row Level Security no PostgreSQL - seguranca de nivel bancario.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-container" id="modulos">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-tag">04</span>
+          <h2 class="section-title">Modulos e Recursos Principais</h2>
+        </div>
+        <span class="section-badge-right">MODULES</span>
+      </div>
+
+      <div class="tech-stack">
+        <div class="tech-track">
+          <div class="tech-column cat-1">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Nucleo de Agendamento</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Calculo dinamico de duracoes</span>
+              <span class="tech-item highlight">Intervalos entre atendimentos</span>
+              <span class="tech-item">Agendas individuais por profissional</span>
+              <span class="tech-item">Bloqueios de folga/almoco em tempo real</span>
+              <span class="tech-item">Suporte a multiplos servicos simultaneos</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-2">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Motor PIX Integrado</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Criacao de cobrancas PIX dinamicas</span>
+              <span class="tech-item highlight">Validacao de webhooks seguros</span>
+              <span class="tech-item">Saques bancarios automatizados</span>
+              <span class="tech-item">Split de pagamento (barbearia + barbeiro)</span>
+              <span class="tech-item">QR Code + Copia-e-Cola</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-4">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Automacao WhatsApp</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Confirmacao de agendamento</span>
+              <span class="tech-item highlight">Lembretes de proximidade (2h, 24h)</span>
+              <span class="tech-item">Avisos de cancelamento/remarcacao</span>
+              <span class="tech-item">Notificacoes de saque concluido</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-3">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Inteligencia Artificial (BIA)</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Suporte ao cliente (app)</span>
+              <span class="tech-item highlight">Assistente operacional (painel)</span>
+              <span class="tech-item">Duvidas frequentes automatizadas</span>
+              <span class="tech-item">Integracao com base de conhecimento</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-2">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Gestao e Comissoes</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Extrato financeiro por profissional</span>
+              <span class="tech-item highlight">Relatorios detalhados de repasses</span>
+              <span class="tech-item">Controle de taxas e comissoes</span>
+              <span class="tech-item">Configuracao individual (%, fixo, misto)</span>
+              <span class="tech-item">Historico de saques e status</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-5">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Seguranca Multi-Tenant</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Row Level Security (RLS)</span>
+              <span class="tech-item highlight">Isolamento por unidade/barbearia</span>
+              <span class="tech-item">Roles: Cliente, Barbeiro, Admin</span>
+              <span class="tech-item">Auditoria de acoes sensiveis</span>
+              <span class="tech-item">Conformidade LGPD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-container" id="stack">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-tag">05</span>
+          <h2 class="section-title">Stack Tecnologico</h2>
+        </div>
+        <span class="section-badge-right">TECH STACK</span>
+      </div>
+
+      <div class="tech-stack">
+        <div class="tech-track">
+          <div class="tech-column cat-5">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Backend & Infra</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Supabase (PostgreSQL + Realtime)</span>
+              <span class="tech-item highlight">Edge Functions (Deno/TypeScript)</span>
+              <span class="tech-item">Row Level Security (Multi-Tenant)</span>
+              <span class="tech-item">Webhooks Seguros (Asaas/Efi/Woovi)</span>
+              <span class="tech-item">WhatsApp Business API</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-1">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Frontend (Painel Barbeiro/Admin)</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">React + TypeScript</span>
+              <span class="tech-item highlight">Vite / Lovable</span>
+              <span class="tech-item">Tailwind CSS</span>
+              <span class="tech-item">Supabase JS Client (Realtime)</span>
+              <span class="tech-item">Charts/Visualizacoes (Recharts)</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-3">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">IA & Automacoes</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">LLM Integration (BIA Assistant)</span>
+              <span class="tech-item">N8N Workflows (Automacoes Internas)</span>
+              <span class="tech-item">Webhooks de Eventos Supabase</span>
+            </div>
+          </div>
+
+          <div class="tech-column cat-4">
+            <div class="tech-column-header">
+              <span class="tech-column-indicator"></span>
+              <span class="tech-column-label">Pagamentos & Integracoes</span>
+            </div>
+            <div class="tech-list">
+              <span class="tech-item highlight">Asaas (PIX QR Code + Webhook)</span>
+              <span class="tech-item">Efi / Woovi (Gateways PIX)</span>
+              <span class="tech-item">Split de Pagamento Automatico</span>
+              <span class="tech-item">Conciliacao Bancaria Automatizada</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-container" id="textos-divulgacao">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-tag">06</span>
+          <h2 class="section-title">Textos Comerciais Prontos</h2>
+        </div>
+        <span class="section-badge-right">MARKETING</span>
+      </div>
+
+      <div class="marketing-block highlight-line">Opcao 1: Bio Curta (Linktree / Instagram)
+
+Barbearia DUB - Sistema Completo de Gestao e Agendamento Inteligente
+Uma plataforma moderna que une a experiencia do cliente a gestao do barbeiro:
+- Agendamento online rapido em menos de 1 minuto
+- Pagamento instantaneo via Pix com confirmacao automatica
+- Agenda multiequipe com sincronizacao em tempo real
+- Lembretes automaticos por WhatsApp e assistente de IA
+- Painel financeiro completo com calculo automatico de comissoes e saques
+Conectando clientes aos melhores barbeiros sem fila de espera e sem complicacao.</div>
+
+      <h3 style="font-size: 14px; font-weight: 700; color: var(--c-barber); margin: 24px 0 12px;">Opcao 2: Apresentacao para LinkedIn / Portfolio / Carrossel</h3>
+      <div class="marketing-block">Apresentando o Ecossistema Barbearia DUB: Como a tecnologia transforma a rotina de uma barbearia
+
+O Barbearia DUB nao e apenas um sistema de agendamento; e um ecossistema completo composto por duas aplicacoes integradas que conversam entre si em tempo real:
+
+1. A Experiencia do Cliente (Portal de Autoatendimento)
+O cliente acessa um link exclusivo, escolhe o servico, seleciona o barbeiro de sua preferencia, visualiza apenas os horarios realmente livres e realiza o pagamento via Pix instantaneo com baixa automatica.
+
+2. A Gestao do Barbeiro e do Estabelecimento (Painel Operacional)
+No mesmo segundo em que o cliente confirma, a agenda do profissional e atualizada em tela sem necessidade de atualizar a pagina. O sistema calcula a comissao, agenda lembretes automaticos no WhatsApp do cliente e atualiza o fluxo de caixa.
+
+Principais destaques da plataforma:
+- Sincronizacao em Milissegundos: Sem risco de agendamentos duplicados (conflitos de horario).
+- Motor Financeiro Automatizado: Cobranca Pix integrada com divisao de comissoes e repasses automaticos.
+- Atendimento Humanizado e IA: Disparos de lembretes antes do corte e assistente virtual integrada.
+- Arquitetura em Nuvem: Rapido, seguro e acessivel de qualquer celular, tablet ou computador.</div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div>
+        <span>Pablo Silva Ferreira - <span id="year">2026</span> - DUB Barbeiro - Painel de Gestao</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html" target="_blank" rel="noopener">Portfolio Principal</a>
+        <span>·</span>
+        <a href="dub-cliente.html" target="_blank" rel="noopener">DUB Cliente</a>
+        <span>·</span>
+        <a href="https://github.com/pablozsx77" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  <span id="toastMsg">Copiado!</span>
+</div>
+
+<script>
+(function() {
+  var yr = document.getElementById('year');
+  if (yr) yr.textContent = new Date().getFullYear();
+
+  // Panel tabs
+  var tabs = document.querySelectorAll('.panel-tab');
+  var contents = document.querySelectorAll('.panel-content');
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var target = tab.getAttribute('data-tab');
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      contents.forEach(function(c) { c.classList.remove('active'); });
+      tab.classList.add('active');
+      document.getElementById('panel-' + target).classList.add('active');
+    });
+  });
+
+  // Canvas Interativo Tech (Particulas brancas para tema DUB Barbeiro)
+  var canvas = document.getElementById('bg-canvas');
+  if (canvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var ctx = canvas.getContext('2d');
+    var width, height;
+    var particles = [];
+    var particleCount = 40;
+    var maxDistance = 135;
+    var mousePos = { x: -1000, y: -1000 };
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      window.addEventListener('mousemove', function(e) {
+        mousePos.x = e.clientX;
+        mousePos.y = e.clientY;
+      });
+    }
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      particles = [];
+      var count = width < 768 ? 20 : particleCount;
+      for (var i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          radius: Math.random() * 1.5 + 1.1,
+          alpha: Math.random() * 0.45 + 0.2
+        });
+      }
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function renderCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (var i = 0; i < particles.length; i++) {
+        var p1 = particles[i];
+        p1.x += p1.vx;
+        p1.y += p1.vy;
+
+        if (p1.x < 0 || p1.x > width) p1.vx *= -1;
+        if (p1.y < 0 || p1.y > height) p1.vy *= -1;
+
+        if (mousePos.x > 0) {
+          var dxMouse = mousePos.x - p1.x;
+          var dyMouse = mousePos.y - p1.y;
+          var distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+          if (distMouse < 160) {
+            var force = (160 - distMouse) / 160 * 0.02;
+            p1.vx += (dxMouse / distMouse) * force;
+            p1.vy += (dyMouse / distMouse) * force;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, p1.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + p1.alpha + ')';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.4)';
+        ctx.shadowBlur = 5;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        for (var j = i + 1; j < particles.length; j++) {
+          var p2 = particles[j];
+          var dx = p1.x - p2.x;
+          var dy = p1.y - p2.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < maxDistance) {
+            var lineAlpha = (1 - dist / maxDistance) * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + lineAlpha + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(renderCanvas);
+    }
+
+    renderCanvas();
+  }
+
+  // Spotlight Cursor (tema branco)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var spotlight = document.getElementById('cursorSpotlight');
+    window.addEventListener('mousemove', function(e) {
+      if (spotlight) {
+        spotlight.style.left = e.clientX + 'px';
+        spotlight.style.top = e.clientY + 'px';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
